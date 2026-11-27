@@ -1231,7 +1231,7 @@ input[readonly]{background:#f2f6fa;color:#2a4a6a;font-weight:500;}
       <div class="admin-card editor-only">
         <h3><i class="fas fa-money-bill-wave"></i> Record Payment to Supplier</h3>
         <div class="form-row"><label>Supplier</label><select id="payName"></select></div>
-        <div class="form-row"><label>Date</label><input type="date" id="payDate"></div>
+        <div class="form-row"><label>Date</label><input type="date" id="payDate" onchange="this.dataset.auto=''"></div>
         <div class="form-row"><label>Amount (UGX)</label><input type="number" id="payAmt" placeholder="0"></div>
         <div class="form-row"><label>Paid by</label><select id="payMode"><option value="Cash">Cash (reduces cash at hand)</option><option value="Mobile Money">Mobile Money</option><option value="Bank">Bank</option></select></div>
         <div class="form-row"><label>Reference / receipt no.</label><input type="text" id="payRef" placeholder="e.g. receipt or MoMo ID"></div>
@@ -1648,7 +1648,7 @@ function fmtSigned(n){if(n===undefined||n===null||isNaN(n))return '—';const a=
 function fmtPct(n){if(n===undefined||n===null||isNaN(n))return '—';return n.toFixed(1)+'%';}
 function monthLabel(key){return new Date(key+'-01').toLocaleString('en',{month:'long',year:'numeric'});}
 function shortMonth(key){return new Date(key+'-01').toLocaleString('en',{month:'short',year:'numeric'});}
-function dateStr(d){ return d.toISOString().split('T')[0]; }
+function dateStr(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }   // local date, not UTC
 function todayStr(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
 function currentCalendarMonthKey(){ const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0'); }
 function nowTimeStr(){ const d = new Date(); return d.toTimeString().slice(0,5); }
@@ -2038,9 +2038,10 @@ async function loadLocationData(locationId) {
     suppliersCache = []; sSnap.forEach(doc => suppliersCache.push({ id: doc.id, ...doc.data() }));
     suppliersCache.sort((a,b) => (a.name || '').localeCompare(b.name || ''));
     const spSnap = await db.collection('locations').doc(locationId).collection('supplierPayments').get();
-    supplierPayments = []; spSnap.forEach(doc => supplierPayments.push({ id: doc.id, ...doc.data() }));
-    otherPayments = [];
-    try { const opSnap = await db.collection('locations').doc(locationId).collection('otherPayments').get(); opSnap.forEach(doc => otherPayments.push({ id: doc.id, ...doc.data() })); } catch(e) { console.warn('Could not load other payments', e); }
+    supplierPayments = []; otherPayments = []; liveErrors = {};
+    spSnap.forEach(doc => { const x = { id: doc.id, ...doc.data() }; if(x.kind === 'other'){ x._coll = 'supplierPayments'; otherPayments.push(x); } else supplierPayments.push(x); });
+    try { const opSnap = await db.collection('locations').doc(locationId).collection('otherPayments').get(); opSnap.forEach(doc => otherPayments.push({ id: doc.id, ...doc.data(), _coll: 'otherPayments' })); }
+    catch(e) { console.warn('Could not load other payments', e); liveErrors.otherPayments = e.message || String(e); }
     const shSnap = await db.collection('locations').doc(locationId).collection('shifts').orderBy('date','desc').limit(500).get();
     allShifts = []; shSnap.forEach(doc => allShifts.push({ id: doc.id, ...doc.data() }));
     try { syncLinkedExpenses(); } catch(e) { console.warn(e); }
@@ -3609,7 +3610,7 @@ function renderSupplierLedger(){
   body.innerHTML = rows.length ? rows.map(r => `<tr><td><strong>${esc(r.name)}</strong>${registered.has(r.name) ? '' : ' <span class="badge-pill amber" title="This name is on purchases or payments but not in your supplier list. Correct the entries or add the supplier.">Not in supplier list</span>'}</td><td>${fmt(r.opening)}</td><td>${fmt(r.credit)}</td><td>${fmt(r.paidNow)}</td><td>${fmt(r.paid)}</td><td style="font-weight:700;color:${r.balance<0?'#b33a3a':(r.balance>0?'#b06d00':'#1d7a4b')};">${fmt(r.balance)}</td></tr>`).join('') : empty;
   const names = [...new Set([...registeredSupplierNames(), ...rows.map(r=>r.name)])].filter(n => n && n !== '(Unnamed)').sort();
   ['payName','ledgerSupplier'].forEach(id => { const el = document.getElementById(id); if(!el) return; const cur = el.value; el.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}${registered.has(n) ? '' : ' (not in supplier list)'}</option>`).join(''); if(cur && names.includes(cur)) el.value = cur; });
-  const pd = document.getElementById('payDate'); if(pd && !pd.value) pd.value = todayStr();
+  const pd = document.getElementById('payDate'); if(pd && (!pd.value || pd.dataset.auto === '1')){ pd.value = todayStr(); pd.dataset.auto = '1'; }   // follows today unless you pick a date
   const nm = (document.getElementById('ledgerSupplier')||{}).value, st = document.getElementById('ledgerStatement'); if(!st) return;
   if(!nm){ st.innerHTML = empty; return; }
   const ev = []; const sup = suppliersCache.find(s => s.name === nm);
@@ -3619,16 +3620,24 @@ function renderSupplierLedger(){
   ev.sort((a,b) => (a.date||'').localeCompare(b.date||'')); let bal = 0; const canDel = hasPerm('manageUsers') || hasPerm('manageShiftClosures');
   st.innerHTML = ev.map(e => { bal += e.debit - e.pay; return `<tr><td>${e.date||'—'}</td><td>${e.t}</td><td>${e.debit?fmt(e.debit):''}</td><td>${e.pay?fmt(e.pay):''}</td><td style="font-weight:600;">${fmt(bal)}</td><td>${e.id&&canDel?`<button class="remove-btn" onclick="deleteSupplierPayment('${e.id}')"><i class="fas fa-trash-alt"></i></button>`:''}</td></tr>`; }).join('') || empty;
 }
+/* A cash payment dated before the latest cash count is treated as already inside that count, so it will not reduce cash at hand. Warn before saving one. */
+function backdatedCashWarning(date, mode){
+  if((mode || 'Cash') !== 'Cash' || !date) return '';
+  const last = weeklyClosures.filter(c => c.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  if(!last || date >= last.date) return '';
+  return `This payment is dated ${date}, before your last cash count (${last.date}). Cash paid before a count is treated as already inside it, so it will NOT reduce cash at hand.\n\nIf it was paid today, press Cancel and change the date. Press OK to keep ${date}.`;
+}
 async function recordSupplierPayment(){
   if(!hasPerm('editPurchases')){ showToast('No permission', 'error'); return; }
   const supplier = document.getElementById('payName').value, date = document.getElementById('payDate').value, amount = parseFloat(document.getElementById('payAmt').value);
   if(!supplier || !date || !(amount > 0)){ showToast('Pick a supplier, a date and an amount above zero', 'error'); return; }
+  { const warn = backdatedCashWarning(date, document.getElementById('payMode').value); if(warn && !confirm(warn)) return; }
   const rec = { supplier, date, amount, mode: document.getElementById('payMode').value, reference: document.getElementById('payRef').value.trim(), by: currentUser.username, at: new Date().toISOString() };
   try {
     if(firebaseReady && currentLocationId){ const ref = await db.collection('locations').doc(currentLocationId).collection('supplierPayments').add(rec); rec.id = ref.id; } else rec.id = 'local_' + Date.now();
     supplierPayments.push(rec);
     addLog('Supplier Payment', `${supplier}: UGX ${fmt(amount)} by ${rec.mode} on ${date}${rec.reference ? ' (' + rec.reference + ')' : ''}`);
-    document.getElementById('payAmt').value = ''; document.getElementById('payRef').value = '';
+    document.getElementById('payAmt').value = ''; document.getElementById('payRef').value = ''; { const pdx = document.getElementById('payDate'); if(pdx){ pdx.value = todayStr(); pdx.dataset.auto = '1'; } }
     renderSupplierLedger(); showToast('Payment recorded', 'success');
   } catch(e) { showToast('Failed: ' + e.message, 'error'); }
 }
@@ -3973,7 +3982,7 @@ function orRangeFor(key){
 function orMarkChips(){ document.querySelectorAll('#orChips .er-chip').forEach(c => c.classList.toggle('active', c.dataset.k === orRangeKey)); }
 function orInit(){
   const f = document.getElementById('orFrom'); if(!f) return;
-  if(!f.value){ const [a, b] = orRangeFor(orRangeKey === 'custom' ? 'month' : orRangeKey); f.value = a; document.getElementById('orTo').value = b; }
+  if(!f.value || orRangeKey !== 'custom'){ const [a, b] = orRangeFor(orRangeKey === 'custom' ? 'month' : orRangeKey); f.value = a; document.getElementById('orTo').value = b; }
   orMarkChips(); renderOwnerReport();
 }
 function orSetRange(key){ const [a, b] = orRangeFor(key); document.getElementById('orFrom').value = a; document.getElementById('orTo').value = b; orRangeKey = key; orMarkChips(); renderOwnerReport(); }
@@ -4333,7 +4342,7 @@ function orBuildPdf(r){
 }
 
 /* ===================== CASH AT HAND + PAYMENTS REPORT ===================== */
-let otherPayments = [], cashAsOf = '', prRangeKey = 'month', prLast = null;
+let otherPayments = [], cashAsOf = '', prRangeKey = 'month', prLast = null, liveErrors = {};
 const OTHER_PAY_TYPES = ['Salary', 'Rent', 'Utilities', 'Transport', 'Owner withdrawal', 'Banked', 'Other'];
 /* When was the cash counted? Newer records store the time. Older ones are matched to the log entry made when they were saved. */
 function countTimeFor(c){
@@ -4385,11 +4394,17 @@ function renderCashAtHand(){
   else if(c.staleDays > 14) notes.push(`The last cash count is ${c.staleDays} days old. Record a Daily Balancing to refresh it.`);
   if(c.autoUsed) notes.push(`${c.autoUsed} shift(s) were closed by the system, so their expected cash is used instead of a count.`);
   if(c.openCount) notes.push(`${c.openCount} shift(s) are still open and are not included yet.`);
+  if(c.ct){   // cash payments recorded after the count but dated before it are assumed to be inside the count: show them so nothing hides
+    const late = [...supplierPayments, ...otherPayments].filter(x => (x.mode || 'Cash') === 'Cash' && x.date && x.date < c.A && x.date <= asOf && x.at && new Date(x.at) > new Date(c.ct));
+    if(late.length) notes.push(`${late.length} cash payment(s) worth UGX ${fmt(late.reduce((a, x) => a + (parseFloat(x.amount) || 0), 0))} were recorded after the count but are dated before it, so they are treated as already inside the count. If they were paid today, change their date.`);
+  }
+  if(liveErrors.otherPayments) notes.push('Other payments could not be read from the database (' + liveErrors.otherPayments + '). They are missing from this figure.');
+  if(liveErrors.supplierPayments) notes.push('Supplier payments could not be refreshed (' + liveErrors.supplierPayments + ').');
   box.innerHTML = `<div class="cah">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.8rem;">
       <div><div class="lbl">Cash at hand ${asOf === today ? 'today' : 'on ' + pd(asOf)}</div><div class="big">UGX ${fmt(c.total)}</div>
       <div style="font-size:0.78rem;opacity:0.8;">${c.anchor ? (c.ct ? `Cash counted on ${pd(c.A)} at ${tm(c.ct)}, plus everything recorded after that time` : `Cash counted on ${pd(c.A)}. The time of the count is not recorded, so payments that day are assumed to be inside it. <a style="color:#7fe0a8;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="setCountTime('${c.A}')">Set the time</a>`) : 'Cash movement recorded so far'}</div>
-      <div style="font-size:0.68rem;opacity:0.6;margin-top:0.2rem;">Updated ${liveUpdatedAt ? liveUpdatedAt.toLocaleTimeString('en-GB') : new Date().toLocaleTimeString('en-GB')} <a style="color:#7fe0a8;cursor:pointer;text-decoration:underline;" onclick="refreshLiveCash(true)">Refresh now</a></div></div>
+      <div style="font-size:0.68rem;opacity:0.6;margin-top:0.2rem;">${liveUpdatedAt ? 'Updated ' + liveUpdatedAt.toLocaleTimeString('en-GB') : 'Not refreshed yet'} <a style="color:#7fe0a8;cursor:pointer;text-decoration:underline;" onclick="refreshLiveCash(true)">Refresh now</a></div></div>
       <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;"><label style="font-size:0.72rem;opacity:0.8;">As of</label><input type="date" value="${asOf}" max="${today}" onchange="setCashAsOf(this.value)">
         ${asOf !== today ? `<button class="btn" style="padding:0.35rem 0.7rem;" onclick="setCashAsOf('')">Today</button>` : ''}
         <button class="btn" style="padding:0.35rem 0.7rem;" onclick="switchTab('cashbook')"><i class="fas fa-book"></i> Cash book</button>
@@ -4421,9 +4436,17 @@ async function recordOtherPayment(){
     validate: f => !(parseFloat(f.amount) > 0) ? 'Enter an amount above zero' : ''
   });
   if(!v) return;
+  { const warn = backdatedCashWarning(v.date, v.mode); if(warn && !confirm(warn)) return; }
   const rec = { date: v.date, type: v.type, payee: v.payee.trim(), amount: parseFloat(v.amount), mode: v.mode, note: v.note.trim(), by: currentUser.username, at: new Date().toISOString() };
   try {
-    if(firebaseReady && currentLocationId){ const ref = await db.collection('locations').doc(currentLocationId).collection('otherPayments').add(rec); rec.id = ref.id; } else rec.id = 'local_' + Date.now();
+    if(firebaseReady && currentLocationId){
+      const col = n => db.collection('locations').doc(currentLocationId).collection(n);
+      try { const ref = await col('otherPayments').add(rec); rec.id = ref.id; rec._coll = 'otherPayments'; }
+      catch(e1) {   // the database rules may not know this collection: keep the payment alongside supplier payments, marked as "other"
+        if(!/permission|insufficient/i.test(String((e1 && (e1.code || e1.message)) || ''))) throw e1;
+        const ref2 = await col('supplierPayments').add({ ...rec, kind: 'other' }); rec.id = ref2.id; rec._coll = 'supplierPayments';
+      }
+    } else { rec.id = 'local_' + Date.now(); rec._coll = 'otherPayments'; }
     otherPayments.push(rec);
     addLog('Record Payment', `${rec.type}${rec.payee ? ' to ' + rec.payee : ''}: UGX ${fmt(rec.amount)} by ${rec.mode} on ${rec.date}${rec.note ? ' (' + rec.note + ')' : ''}`);
     showToast('Payment recorded', 'success');
@@ -4434,7 +4457,7 @@ async function deleteOtherPayment(id){
   if(!hasPerm('manageUsers') && !hasPerm('manageShiftClosures')){ showToast('Only a manager can delete payments', 'error'); return; }
   const x = otherPayments.find(q => q.id === id); if(!x || !confirm(`Delete this ${x.type} payment of UGX ${fmt(x.amount)} dated ${x.date}?`)) return;
   try {
-    if(firebaseReady && currentLocationId && !String(id).startsWith('local_')) await db.collection('locations').doc(currentLocationId).collection('otherPayments').doc(id).delete();
+    if(firebaseReady && currentLocationId && !String(id).startsWith('local_')) await db.collection('locations').doc(currentLocationId).collection(x._coll || 'otherPayments').doc(id).delete();
     otherPayments = otherPayments.filter(q => q.id !== id);
     addLog('Delete Payment', `${x.type}${x.payee ? ' to ' + x.payee : ''}: UGX ${fmt(x.amount)} (${x.mode}) dated ${x.date} deleted by ${currentUser.username}`);
     try { renderCashAtHand(); } catch(e) {} renderPaymentsReport();
@@ -4443,7 +4466,7 @@ async function deleteOtherPayment(id){
 function prMarkChips(){ document.querySelectorAll('#prChips .er-chip').forEach(c => c.classList.toggle('active', c.dataset.k === prRangeKey)); }
 function prInit(){
   const f = document.getElementById('prFrom'); if(!f) return;
-  if(!f.value){ const [a, b] = orRangeFor(prRangeKey === 'custom' ? 'month' : prRangeKey); f.value = a; document.getElementById('prTo').value = b; }
+  if(!f.value || prRangeKey !== 'custom'){ const [a, b] = orRangeFor(prRangeKey === 'custom' ? 'month' : prRangeKey); f.value = a; document.getElementById('prTo').value = b; }
   prMarkChips(); renderPaymentsReport();
 }
 function prSetRange(k){ const [a, b] = orRangeFor(k); document.getElementById('prFrom').value = a; document.getElementById('prTo').value = b; prRangeKey = k; prMarkChips(); renderPaymentsReport(); }
@@ -4479,7 +4502,12 @@ function renderPaymentsReport(){
   const todayCash = cashAtHand(_ymd(new Date()));
   const pd = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
   const canDel = hasPerm('manageUsers') || hasPerm('manageShiftClosures');
-  let h = `<div class="summary-grid">
+  const gv = id => (document.getElementById(id) || {}).value || '';
+  const active = [gv('prCat') && 'Type: ' + gv('prCat'), gv('prMode') && 'Paid by: ' + gv('prMode'), gv('prQ') && 'Search: "' + gv('prQ') + '"'].filter(Boolean);
+  let h = '';
+  if(liveErrors.otherPayments) h += `<div style="margin-bottom:0.8rem;padding:0.7rem 1rem;background:#fff1f1;border:1px solid #f0c4c4;border-radius:12px;font-size:0.82rem;color:#8a2b2b;"><b>Payments you recorded here could not be read from the database:</b> ${esc(liveErrors.otherPayments)}. Ask your administrator to allow the <code>otherPayments</code> collection in the Firestore rules.</div>`;
+  if(active.length) h += `<div style="margin-bottom:0.8rem;padding:0.55rem 1rem;background:#fff6e0;border:1px solid #f0d58a;border-radius:12px;font-size:0.8rem;color:#7a5200;"><i class="fas fa-filter"></i> Showing only: ${esc(active.join(' · '))} (${r.rows.length} of ${r.all.length} payments in this period). <a style="cursor:pointer;color:#0b5a8a;font-weight:700;text-decoration:underline;" onclick="prClearFilters()">Clear filters</a></div>`;
+  h += `<div class="summary-grid">
     <div class="sum-card flag-amber"><div class="sum-label"><i class="fas fa-money-bill-wave"></i> Total paid out</div><div class="sum-value">${fmt(r.total)}</div><div class="sum-sub">${r.rows.length} payment(s)</div></div>
     <div class="sum-card"><div class="sum-label"><i class="fas fa-coins"></i> In cash</div><div class="sum-value">${fmt(r.cash)}</div></div>
     <div class="sum-card"><div class="sum-label"><i class="fas fa-mobile-alt"></i> Mobile money and bank</div><div class="sum-value">${fmt(r.nonCash)}</div></div>
@@ -4493,6 +4521,7 @@ function renderPaymentsReport(){
   h += '<div style="font-size:0.75rem;color:#7b8fa0;margin-top:0.8rem;">Includes supplier payments, purchases paid on delivery, expenses cashiers paid from the till, cash banked or taken out at Daily Balancing, and payments recorded here. Credit purchases appear only when they are paid. Monthly expenses (rent, salaries) are not dated, so record the actual payment here if you want it to show.</div>';
   box.innerHTML = h;
 }
+function prClearFilters(){ ['prCat', 'prMode', 'prQ'].forEach(id => { const e = document.getElementById(id); if(e) e.value = ''; }); renderPaymentsReport(); }
 function prStem(r){ return `Payments_${r.from}_to_${r.to}`; }
 function prDownloadExcel(){
   if(typeof XLSX === 'undefined'){ showToast('Excel library not loaded', 'error'); return; }
@@ -4559,14 +4588,16 @@ async function refreshLiveCash(manual){
   liveBusy = true;
   try {
     const ref = db.collection('locations').doc(currentLocationId);
-    const [shSnap, spSnap, opSnap, wSnap] = await Promise.all([ref.collection('shifts').orderBy('date', 'desc').limit(500).get(), ref.collection('supplierPayments').get(), ref.collection('otherPayments').get(), ref.collection('weeklyClosures').get()]);
+    liveErrors = {};
+    const grab = (name, q) => q.get().catch(e => { liveErrors[name] = e.message || String(e); return null; });
+    const [shSnap, spSnap, opSnap, wSnap] = await Promise.all([grab('shifts', ref.collection('shifts').orderBy('date', 'desc').limit(500)), grab('supplierPayments', ref.collection('supplierPayments')), grab('otherPayments', ref.collection('otherPayments')), grab('weeklyClosures', ref.collection('weeklyClosures'))]);
     // shifts: update in place, so a shift being edited on this screen keeps working
-    shSnap.forEach(doc => {
+    if(shSnap) shSnap.forEach(doc => {
       const fresh = { id: doc.id, ...doc.data() }, local = allShifts.find(x => x.id === doc.id);
       if(!local) allShifts.push(fresh);
       else if(!(currentShiftId === doc.id && local.status === 'open')) Object.assign(local, fresh);
     });
-    sortAllShifts();
+    if(shSnap) sortAllShifts();
     // lists: server records replace local copies; things not yet saved stay; things deleted elsewhere (seen before, now gone) go
     const kn = (refreshLiveCash._known = refreshLiveCash._known || { sp: new Set(), op: new Set(), cl: new Set() });
     const merge = (local, snap, keyOf, known, build) => {
@@ -4574,9 +4605,19 @@ async function refreshLiveCash(manual){
       local.forEach(l => { const k = keyOf(l); if(fm.has(k)){ out.push(fm.get(k)); fm.delete(k); } else if(!known.has(k)) out.push(l); });
       fm.forEach(x => out.push(x)); known.clear(); fresh.forEach(x => known.add(keyOf(x))); return out;
     };
-    supplierPayments = merge(supplierPayments, spSnap, x => x.id, kn.sp, doc => ({ id: doc.id, ...doc.data() }));
-    otherPayments = merge(otherPayments, opSnap, x => x.id, kn.op, doc => ({ id: doc.id, ...doc.data() }));
-    weeklyClosures = merge(weeklyClosures, wSnap, x => x.date, kn.cl, doc => doc.data()).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const none = { forEach: () => {} };
+    const spDocs = [], opDocs = [];
+    (spSnap || none).forEach(doc => { const x = { id: doc.id, ...doc.data() }; if(x.kind === 'other'){ x._coll = 'supplierPayments'; opDocs.push(x); } else spDocs.push(x); });
+    (opSnap || none).forEach(doc => opDocs.push({ id: doc.id, ...doc.data(), _coll: 'otherPayments' }));
+    const mergeList = (local, fresh, keyOf, known, ok) => {
+      if(!ok) return local;
+      const fm = new Map(fresh.map(x => [keyOf(x), x])), out = [];
+      local.forEach(l => { const k = keyOf(l); if(fm.has(k)){ out.push(fm.get(k)); fm.delete(k); } else if(!known.has(k)) out.push(l); });
+      fm.forEach(x => out.push(x)); known.clear(); fresh.forEach(x => known.add(keyOf(x))); return out;
+    };
+    supplierPayments = mergeList(supplierPayments, spDocs, x => x.id, kn.sp, !!spSnap);
+    otherPayments = mergeList(otherPayments, opDocs, x => x.id, kn.op, !!spSnap || !!opSnap);
+    if(wSnap) weeklyClosures = merge(weeklyClosures, wSnap, x => x.date, kn.cl, doc => doc.data()).sort((a, b) => new Date(a.date) - new Date(b.date));
     // purchases: this month and last month, never touching rows being edited here
     const now = new Date(), nowKey = _ymd(new Date(now.getFullYear(), now.getMonth(), 1)).slice(0, 7);
     const mks = [...new Set([nowKey, currentMonthKey, shiftMonthKey(currentMonthKey, 1)].filter(Boolean))];
@@ -4594,9 +4635,9 @@ async function refreshLiveCash(manual){
       for(let i = rows.length - 1; i >= 0; i--){ const r = rows[i]; if(r.id && store[r.id] && !seen.has(r.id)){ const c = JSON.parse(JSON.stringify(r)); delete c.month; const st = JSON.parse(JSON.stringify(store[r.id])); delete st.month; if(JSON.stringify(c) === JSON.stringify(st)){ rows.splice(i, 1); delete store[r.id]; } } }
       sortRowsByDate(rows);
     }
-    liveUpdatedAt = new Date();
+    if(!Object.keys(liveErrors).length) liveUpdatedAt = new Date();
     try { renderCashAtHand(); } catch(e) {} try { if(activeTab === 'cashbook') renderCashBook(); } catch(e) {}
-    if(manual) showToast('Cash figures refreshed', 'success');
+    if(manual) showToast(Object.keys(liveErrors).length ? 'Refreshed, but some data could not be read: ' + Object.keys(liveErrors).join(', ') : 'Cash figures refreshed', Object.keys(liveErrors).length ? 'error' : 'success');
   } catch(e) { console.warn('Live refresh failed', e); if(manual) showToast('Could not refresh: ' + e.message, 'error'); }
   finally { liveBusy = false; }
 }
@@ -4641,7 +4682,7 @@ function cashBook(from, to){
 function cbMarkChips(){ document.querySelectorAll('#cbChips .er-chip').forEach(c => c.classList.toggle('active', c.dataset.k === cbRangeKey)); }
 function cbInit(){
   const f = document.getElementById('cbFrom'); if(!f) return;
-  if(!f.value){ const [a, b] = orRangeFor(cbRangeKey === 'custom' ? 'last30' : cbRangeKey); f.value = a; document.getElementById('cbTo').value = b; }
+  if(!f.value || cbRangeKey !== 'custom'){ const [a, b] = orRangeFor(cbRangeKey === 'custom' ? 'last30' : cbRangeKey); f.value = a; document.getElementById('cbTo').value = b; }
   cbMarkChips(); renderCashBook();
 }
 function cbSetRange(k){ const [a, b] = orRangeFor(k); document.getElementById('cbFrom').value = a; document.getElementById('cbTo').value = b; cbRangeKey = k; cbMarkChips(); renderCashBook(); }
@@ -5005,7 +5046,7 @@ function addRow(){
   if(!hasPerm('editDaily')) { showToast('No permission', 'error'); return; }
   if(allMonthsData[currentMonthKey]?.closed){ showToast('Month is closed'); return; }
   const entries = currentEntries(); const last = entries[entries.length-1];
-  let newDate = ''; if(last && last.date){ const d = new Date(last.date); d.setDate(d.getDate()+1); newDate = d.toISOString().split('T')[0]; } else newDate = currentMonthKey + '-01';
+  let newDate = ''; if(last && last.date){ const d = new Date(last.date + 'T00:00:00'); d.setDate(d.getDate()+1); newDate = dateStr(d); } else newDate = currentMonthKey + '-01';
   entries.push({day:dayName(newDate),date:newDate,cost:0,sales:0,expenses:0,expLink:true});
   sortRowsByDate(entries);
   renderTable(); renderSummary(); renderTotals(); scheduleSave();
@@ -5193,7 +5234,7 @@ function addPurchaseRow(){
   if(!hasPerm('editPurchases')) { showToast('No permission', 'error'); return; }
   if(allMonthsData[currentMonthKey]?.closed){ showToast('Month is closed'); return; }
   const purchases = currentPurchases();
-  let newDate = new Date().toISOString().split('T')[0];
+  let newDate = todayStr();
   if(purchases.length && purchases[purchases.length-1].date) newDate = purchases[purchases.length-1].date;
   purchases.push({date:newDate,supplier:'',total:0,payment:'Cash',reference:''});
   sortRowsByDate(purchases);
@@ -6001,13 +6042,13 @@ function runAuditWithRange(opts){
   let compHtml = '';
   if(pSales > 0 && totalSales > 0){
     const row = (l,p,c,ch,good) => `<tr><td>${l}</td><td>${p}</td><td>${c}</td><td style="font-weight:700;color:${good?'#1d7a4b':'#b33a3a'};">${ch}</td></tr>`;
-    compHtml = `<div class="report-section"><div class="report-section-header"><i class="fas fa-chart-line"></i> Compared with previous period (${pFrom.toISOString().slice(0,10)} to ${pTo.toISOString().slice(0,10)})</div><div class="report-section-body"><div class="table-scroll"><table style="min-width:520px;"><thead><tr><th>Measure</th><th>Previous</th><th>This period</th><th>Change</th></tr></thead><tbody>
+    compHtml = `<div class="report-section"><div class="report-section-header"><i class="fas fa-chart-line"></i> Compared with previous period (${dateStr(pFrom)} to ${dateStr(pTo)})</div><div class="report-section-body"><div class="table-scroll"><table style="min-width:520px;"><thead><tr><th>Measure</th><th>Previous</th><th>This period</th><th>Change</th></tr></thead><tbody>
       ${row('Sales', fmt(pSales), fmt(totalSales), fmtPct(sG), sG >= 0)}${row('Gross margin', fmtPct(pM), fmtPct(cM), (cM - pM).toFixed(1) + ' pts', cM >= pM)}${row('Daily expenses', fmt(pExp), fmt(totalDailyExp), fmtPct(chg(totalDailyExp, pExp)), totalDailyExp <= pExp)}${row('Profit (sales − cost − daily expenses)', fmt(pProfit), fmt(cProfit), prG === null ? '—' : fmtPct(prG), cProfit >= pProfit)}</tbody></table></div></div></div>`;
     const why = ` Gross margin went from ${fmtPct(pM)} to ${fmtPct(cM)}; daily expenses from ${fmt(pExp)} to ${fmt(totalDailyExp)}. Check cost entries, discounts and expenses.`;
     if(sG >= 5 && (prG === null || prG < sG - 5)) issues[(prG !== null && prG <= 0) ? 'red' : 'amber'].push({title:'Sales up, profit not keeping pace', desc:`Sales changed <strong>${fmtPct(sG)}</strong> but profit changed <strong>${prG === null ? 'n/a' : fmtPct(prG)}</strong>.` + why});
     else if(sG <= -5 && prG !== null && prG < sG) issues.amber.push({title:'Sales and profit both falling', desc:`Sales <strong>${fmtPct(sG)}</strong>, profit <strong>${fmtPct(prG)}</strong>.` + why});
     else if(sG >= 5) issues.green.push({title:'Growth is turning into profit', desc:`Sales ${fmtPct(sG)}, profit ${prG === null ? 'n/a' : fmtPct(prG)}.`});
-  } else compHtml = `<div class="report-section"><div class="report-section-header"><i class="fas fa-chart-line"></i> Compared with previous period</div><div class="report-section-body">No daily entries found for ${pFrom.toISOString().slice(0,10)} to ${pTo.toISOString().slice(0,10)}, so sales and profit trends cannot be compared.</div></div>`;
+  } else compHtml = `<div class="report-section"><div class="report-section-header"><i class="fas fa-chart-line"></i> Compared with previous period</div><div class="report-section-body">No daily entries found for ${dateStr(pFrom)} to ${dateStr(pTo)}, so sales and profit trends cannot be compared.</div></div>`;
 
   // ---- Expense audit ----
   const eItems = []; shiftsInRange.forEach(x => (x.expenseItems || []).forEach(e => eItems.push({date:x.date, who:x.cashierName || x.cashier || '?', type:e.type || '', desc:(e.description || '').trim(), amt:_n(e.amount)})));
