@@ -464,6 +464,25 @@ input[readonly]{background:#f2f6fa;color:#2a4a6a;font-weight:500;}
 .er-chip{background:#fff;border:1px solid #d2dfeb;border-radius:999px;padding:0.3rem 0.8rem;font-size:0.75rem;cursor:pointer;color:#0b2b44;}
 .er-chip:hover{background:#eef6ff;}
 .er-chip.active{background:#0b2b44;color:#fff;border-color:#0b2b44;}
+.bal-form{padding:1.2rem 1.3rem !important;}
+.bal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+.bal-sec{background:#f8fbfd;border:1px solid #e3ebf3;border-radius:14px;padding:1rem 1.1rem;}
+.bal-sec.wide{grid-column:1/-1;background:#f2faf5;border-color:#cfe7d9;}
+.bal-sec h4{margin:0 0 0.8rem;font-size:0.85rem;color:#0b2b44;display:flex;gap:0.5rem;align-items:center;}
+.bal-fields{display:grid;gap:0.9rem;}
+.bal-fields.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+.bal-fields.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+.bf.full{grid-column:1/-1;}
+.bf label{display:block;font-size:0.68rem;font-weight:700;color:#5f7385;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:0.3rem;}
+.bf input,.bf select{width:100%;padding:0.6rem 0.7rem;border:1px solid #d2dfeb;border-radius:10px;font:inherit;font-size:0.9rem;background:#fff;box-sizing:border-box;}
+.bf small,.bf .bf-hint{display:block;font-size:0.7rem;color:#7b8fa0;margin-top:0.3rem;line-height:1.35;}
+.bal-total{margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.3rem 1.4rem;align-items:baseline;background:#fff;border:1px dashed #9fcdb3;border-radius:12px;padding:0.7rem 1rem;font-size:0.82rem;color:#35506a;}
+.bal-total b{font-size:1.15rem;color:#0b5a33;}
+.bal-actions{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1rem;flex-wrap:wrap;}
+.bal-actions .hint{font-size:0.75rem;color:#7b8fa0;max-width:520px;}
+@media(max-width:820px){.bal-grid{grid-template-columns:1fr;}.bal-fields.three{grid-template-columns:1fr;}}
+@media(max-width:480px){.bal-fields.two{grid-template-columns:1fr;}}
+.cah .grp td{padding-top:0.7rem;font-weight:700;color:#7fe0a8;border-top:1px solid rgba(255,255,255,0.25);}
 .cah{background:linear-gradient(135deg,#0b2b44,#0f4a55);color:#fff;border-radius:18px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;}
 .cah .big{font-size:2rem;font-weight:800;letter-spacing:-0.02em;}
 .cah .lbl{font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7fe0a8;}
@@ -987,7 +1006,7 @@ input[readonly]{background:#f2f6fa;color:#2a4a6a;font-weight:500;}
         <th style="width:40px;"></th><th style="width:130px;">Date</th>
         <th style="width:150px;">Total Stock Cost</th><th style="width:150px;">Total Stock Price</th>
         <th style="width:130px;">Total Credit</th>
-        <th style="width:130px;">Cash at Hand</th>
+        <th style="width:150px;">Cash &amp; Mobile at Hand</th>
         <th style="width:120px;">Stock Cost Δ</th><th style="width:120px;">Credit Δ</th>
         <th style="width:120px;">Cash Δ</th><th style="width:180px;">Flag</th><th style="width:110px;"></th>
       </tr></thead><tbody id="auditBody"></tbody></table></div>
@@ -998,17 +1017,33 @@ input[readonly]{background:#f2f6fa;color:#2a4a6a;font-weight:500;}
       </div>
     </div>
     <div class="section-title editor-only" id="auditAddTitle"><i class="fas fa-plus-circle"></i> Add daily balancing entry</div>
-    <div class="table-card editor-only" id="auditAddCard" style="padding:1.2rem;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Date</label><input type="date" id="newClosureDate" style="margin-top:0.3rem;" onchange="refreshBalancingCredit()"></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Total Stock Cost (UGX)</label><input type="number" id="newClosureStock" placeholder="0" style="margin-top:0.3rem;"><div style="font-size:0.68rem;color:#7b8fa0;margin-top:0.25rem;">Cost value of stock on hand</div></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Total Stock Price (UGX)</label><input type="number" id="newClosureStockPrice" placeholder="0" style="margin-top:0.3rem;"><div style="font-size:0.68rem;color:#7b8fa0;margin-top:0.25rem;">Retail value of stock on hand</div></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Total Credit (UGX)</label><input type="number" id="newClosureCredit" placeholder="0" style="margin-top:0.3rem;" oninput="onBalancingCreditInput()"><div id="newClosureCreditHint" style="font-size:0.68rem;color:#7b8fa0;margin-top:0.25rem;"></div></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Cash at Hand (UGX)</label><input type="number" id="newClosureCash" placeholder="0" style="margin-top:0.3rem;"><div style="font-size:0.68rem;color:#7b8fa0;margin-top:0.25rem;">Count it yourself (required)</div></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Cash banked / taken out (UGX)</label><input type="number" id="newClosureOut" placeholder="0" style="margin-top:0.3rem;"><div style="font-size:0.68rem;color:#7b8fa0;margin-top:0.25rem;">Since last record: deposits, drawings, cash-paid salaries/rent</div></div>
-        <div><label style="font-size:0.75rem;font-weight:600;color:#5f7385;text-transform:uppercase;">Stock figure source</label><select id="newClosureSrc" style="margin-top:0.3rem;"><option value="physical">Physical count</option><option value="system">System / book figure</option></select></div>
-        <div style="display:flex;align-items:flex-end;"><button class="btn btn-primary" onclick="addClosureEntry()" style="width:100%;justify-content:center;"><i class="fas fa-plus"></i> Add entry</button></div>
+    <div class="table-card editor-only bal-form" id="auditAddCard">
+      <div class="bal-grid">
+        <section class="bal-sec">
+          <h4><i class="fas fa-boxes"></i> Date and stock</h4>
+          <div class="bal-fields two">
+            <div class="bf full"><label for="newClosureDate">Date</label><input type="date" id="newClosureDate" onchange="refreshBalancingCredit()"></div>
+            <div class="bf"><label for="newClosureStock">Stock cost (UGX)</label><input type="number" id="newClosureStock" placeholder="0"><small>Cost value of stock on hand</small></div>
+            <div class="bf"><label for="newClosureStockPrice">Stock price (UGX)</label><input type="number" id="newClosureStockPrice" placeholder="0"><small>Retail value of stock on hand</small></div>
+            <div class="bf full"><label for="newClosureSrc">Stock figure source</label><select id="newClosureSrc"><option value="physical">Physical count</option><option value="system">System / book figure</option></select></div>
+          </div>
+        </section>
+        <section class="bal-sec">
+          <h4><i class="fas fa-file-invoice-dollar"></i> Credit owed</h4>
+          <div class="bf"><label for="newClosureCredit">Total credit (UGX)</label><input type="number" id="newClosureCredit" placeholder="0" oninput="onBalancingCreditInput()"><div class="bf-hint" id="newClosureCreditHint"></div></div>
+        </section>
+        <section class="bal-sec wide">
+          <h4><i class="fas fa-wallet"></i> Cash and mobile money in hand</h4>
+          <div class="bal-fields three">
+            <div class="bf"><label for="newClosureCash">Cash counted (UGX)</label><input type="number" id="newClosureCash" placeholder="0" oninput="balPreview()"><small>Count it yourself (required)</small></div>
+            <div class="bf"><label for="newClosureMobile">Mobile money (UGX)</label><input type="number" id="newClosureMobile" placeholder="0" oninput="balPreview()"><small>MTN and Airtel balance. It is added to the cash in hand.</small></div>
+            <div class="bf"><label for="newClosureOut">Cash banked / taken out (UGX)</label><input type="number" id="newClosureOut" placeholder="0"><small>Since last record: deposits, drawings, cash-paid salaries or rent</small></div>
+          </div>
+          <div class="bal-total" id="newClosureTotal"></div>
+        </section>
       </div>
+      <div class="bal-actions"><div class="hint">Cash is what you counted. Mobile money is the balance on the phones or agent lines. Together they are the money you have in hand.</div>
+        <button class="btn btn-primary" onclick="addClosureEntry()"><i class="fas fa-plus"></i> Add entry</button></div>
     </div>
   </div>
 
@@ -3956,6 +3991,11 @@ function refreshBalancingCredit(force){
     ? `You changed it. Supplier ledger says UGX ${fmt(v)} on ${date}. <a style="color:#0b5a8a;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="refreshBalancingCredit(true)">Use ledger figure</a>`
     : `<i class="fas fa-link"></i> From Suppliers ledger: UGX ${fmt(v)} owed as of ${date}. You can edit it.`;
 }
+function balPreview(){
+  const el = document.getElementById('newClosureTotal'); if(!el) return;
+  const cash = parseFloat((document.getElementById('newClosureCash') || {}).value) || 0, mob = parseFloat((document.getElementById('newClosureMobile') || {}).value) || 0;
+  el.innerHTML = `<span>Total in hand</span> <b>UGX ${fmt(cash + mob)}</b> <span style="color:#7b8fa0;">cash ${fmt(cash)} + mobile money ${fmt(mob)}</span>`;
+}
 function onBalancingCreditInput(){
   const el = document.getElementById('newClosureCredit'); if(!el) return;
   const date = (document.getElementById('newClosureDate') || {}).value || todayStr();
@@ -4172,7 +4212,7 @@ function renderOwnerReport(){
   const expTotal = r.monthlyTypes.reduce((a, x) => a + x.total, 0) + r.tillByType.reduce((a, x) => a + x.total, 0);
   const typeRows = r.monthlyTypes.map(x => [esc(x.key) + ' (monthly share)', fmt(x.total)]).concat(r.tillByType.map(x => [esc(x.key) + ' (till)', fmt(x.total)]));
   h += '<div class="or-h2"><i class="fas fa-receipt"></i> Expenses, stock and findings</div><div class="or-two"><div>' + orTbl(['Expenses by type', 'Amount'], typeRows, 1) + '</div><div>' + orTbl(['Till expenses by cashier', 'Items', 'Amount'], r.tillByCashier.map(x => [esc(x.key), x.count, fmt(x.total)]), 1) +
-    (r.closure ? orTbl(['Latest balancing, ' + prettyD(r.closure.date), 'UGX'], [['Stock at cost', fmt(r.closure.stockCost ?? r.closure.stock)], ['Stock at selling price', fmt(r.closure.stockPrice)], ['Credit owed', fmt(r.closure.credit)], ['Cash at hand', fmt(r.closure.cash)], ['Net position (cash + stock at cost − credit)', fmt((+r.closure.cash || 0) + (+(r.closure.stockCost ?? r.closure.stock) || 0) - (+r.closure.credit || 0))]], 1).replace('<div class="table-card">', '<div class="table-card" style="margin-top:0.8rem;">') : '<div class="or-attn" style="margin-top:0.8rem;"><div style="font-size:0.8rem;color:#5f7385;">No Daily Balancing record on or before this date.</div></div>') + '</div></div>';
+    (r.closure ? orTbl(['Latest balancing, ' + prettyD(r.closure.date), 'UGX'], [['Stock at cost', fmt(r.closure.stockCost ?? r.closure.stock)], ['Stock at selling price', fmt(r.closure.stockPrice)], ['Credit owed', fmt(r.closure.credit)], ['Cash counted', fmt(r.closure.cash)], ['Mobile money', fmt(r.closure.mobile || 0)], ['Net position (cash + mobile money + stock at cost − credit)', fmt((+r.closure.cash || 0) + (+r.closure.mobile || 0) + (+(r.closure.stockCost ?? r.closure.stock) || 0) - (+r.closure.credit || 0))]], 1).replace('<div class="table-card">', '<div class="table-card" style="margin-top:0.8rem;">') : '<div class="or-attn" style="margin-top:0.8rem;"><div style="font-size:0.8rem;color:#5f7385;">No Daily Balancing record on or before this date.</div></div>') + '</div></div>';
   h += '<div class="or-h2"><i class="fas fa-magnifying-glass"></i> Audit findings</div>' + orTbl(['Level', 'Finding', 'Detail', 'Suggested action'], r.findings.map(f => [`<span class="badge-pill ${f.sev === 'Red' ? 'red' : 'amber'}">${f.sev}</span>`, esc(f.title), esc(f.detail), esc(f.action)]));
   box.innerHTML = h;
 }
@@ -4326,7 +4366,7 @@ function orBuildPdf(r){
   const yE2 = table({ startY: yy, head: [['Till expenses by cashier', 'Items', 'Amount']], body: r.tillByCashier.length ? r.tillByCashier.map(x => [x.key, x.count, n0(x.total)]) : [['None', '', '']], columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } }, ...half(1) });
   yy = Math.max(yE1, yE2) + 6;
   yy = h2('Stock and balance (latest Daily Balancing)', yy);
-  if(r.closure){ const cl = r.closure, sc = +(cl.stockCost ?? cl.stock) || 0; yy = table({ startY: yy, head: [['As at ' + pd(cl.date), 'UGX']], body: [['Stock at cost', n0(sc)], ['Stock at selling price', n0(+cl.stockPrice || 0)], ['Credit owed', n0(+cl.credit || 0)], ['Cash at hand', n0(+cl.cash || 0)], ['Net position (cash + stock at cost - credit)', n0((+cl.cash || 0) + sc - (+cl.credit || 0))]], columnStyles: { 1: { halign: 'right' } }, ...half(0) }); const yb = yy;
+  if(r.closure){ const cl = r.closure, sc = +(cl.stockCost ?? cl.stock) || 0; yy = table({ startY: yy, head: [['As at ' + pd(cl.date), 'UGX']], body: [['Stock at cost', n0(sc)], ['Stock at selling price', n0(+cl.stockPrice || 0)], ['Credit owed', n0(+cl.credit || 0)], ['Cash counted', n0(+cl.cash || 0)], ['Mobile money', n0(+cl.mobile || 0)], ['Net position (cash + mobile money + stock at cost - credit)', n0((+cl.cash || 0) + (+cl.mobile || 0) + sc - (+cl.credit || 0))]], columnStyles: { 1: { halign: 'right' } }, ...half(0) }); const yb = yy;
     fill(C.paper); draw(C.line); doc.roundedRect(W / 2 + 2, yb - 40, W / 2 - M - 2, 36, 2.5, 2.5, 'FD'); font('normal', 7.4); ink(C.muted); doc.text(doc.splitTextToSize('Stock is recorded as totals at each balancing. Product-level stock counts are not tracked yet, so shrinkage cannot be traced to a product.', W / 2 - M - 12), W / 2 + 6, yb - 33); yy = yb + 6; }
   else { font('normal', 8); ink(C.muted); doc.text('No Daily Balancing record on or before this date.', M, yy + 3); yy += 10; }
   yy = h2('Audit findings', yy);
@@ -4358,28 +4398,40 @@ function afterCount(dateStr, ts, A, ct){
   if(dateStr < A || !ct || !ts) return false;
   return new Date(ts) > new Date(ct);
 }
+/* Sums what came in and went out for everything that `include(date, timestamp)` accepts. Cash and mobile money are kept apart so they can be shown separately. */
+function flowsWhere(include, trackMobile){
+  const num = v => parseFloat(v) || 0;
+  const R = { shiftCash: 0, shiftMobile: 0, shiftCount: 0, autoUsed: 0, tillPurch: 0, supCash: 0, supMobile: 0, purCashAll: 0, purMobile: 0, othCash: 0, othMobile: 0 };
+  allShifts.forEach(sh => {
+    if(!sh.date || sh.status !== 'closed' || !include(sh.date, sh.closedAt)) return;
+    const fl = num(sh.openingFloat);
+    if(sh.closedBy === 'auto' && !sh.reopenedByCashier){ R.shiftCash += num(sh.cashExpected) - fl; R.autoUsed++; } else R.shiftCash += num(sh.counted) - fl;
+    R.shiftMobile += num(sh.mtn) + num(sh.airtel); R.shiftCount++; R.tillPurch += num(sh.purchasesPaid);
+  });
+  supplierPayments.forEach(x => { if(!include(x.date, x.at)) return; const m = x.mode || 'Cash'; if(m === 'Cash') R.supCash += num(x.amount); else if(m === 'Mobile Money') R.supMobile += num(x.amount); });
+  Object.keys(allMonthsData).forEach(mk => (allMonthsData[mk].purchases || []).forEach(pu => {
+    if(!include(pu.date, pu.createdAt)) return; const k = (pu.payment || '').toLowerCase();
+    if(k === 'cash') R.purCashAll += num(pu.total); else if(k.includes('mobile')) R.purMobile += num(pu.total);
+  }));
+  otherPayments.forEach(x => { if(!include(x.date, x.at)) return; const m = x.mode || 'Cash'; if(m === 'Cash') R.othCash += num(x.amount); else if(m === 'Mobile Money') R.othMobile += num(x.amount); });
+  R.purCash = R.purCashAll - R.tillPurch;   // purchases paid from the till are already inside the shift cash counts
+  if(trackMobile === false){ R.shiftMobile = 0; R.supMobile = 0; R.purMobile = 0; R.othMobile = 0; }   // the last count has no mobile money figure, so mobile money is not followed
+  return R;
+}
 function cashAtHand(asOf){
   const num = v => parseFloat(v) || 0;
   const anchor = weeklyClosures.filter(c => c.date && c.date <= asOf).sort((a, b) => a.date.localeCompare(b.date)).pop() || null;
   const A = anchor ? anchor.date : '', ct = anchor ? countTimeFor(anchor) : null;
-  const noAnchorOk = !anchor;
-  const inR = (d, ts) => d && d <= asOf && (noAnchorOk ? true : afterCount(d, ts, A, ct));
-  let shiftCash = 0, shiftCount = 0, autoUsed = 0, openCount = 0, tillPurch = 0;
-  allShifts.forEach(sh => {
-    if(!sh.date || sh.date > asOf) return;
-    if(sh.status !== 'closed'){ if(!anchor || sh.date >= A) openCount++; return; }
-    if(!inR(sh.date, sh.closedAt)) return;
-    const fl = num(sh.openingFloat);
-    if(sh.closedBy === 'auto' && !sh.reopenedByCashier){ shiftCash += num(sh.cashExpected) - fl; autoUsed++; } else shiftCash += num(sh.counted) - fl;
-    shiftCount++; tillPurch += num(sh.purchasesPaid);
-  });
-  const supplierCash = supplierPayments.filter(x => inR(x.date, x.at) && (x.mode || 'Cash') === 'Cash').reduce((a, x) => a + num(x.amount), 0);
-  let cashPurchAll = 0; Object.keys(allMonthsData).forEach(mk => (allMonthsData[mk].purchases || []).forEach(pu => { if(inR(pu.date, pu.createdAt) && (pu.payment || '').toLowerCase() === 'cash') cashPurchAll += num(pu.total); }));
-  const cashPurch = cashPurchAll - tillPurch;   // purchases paid from the till are already inside the shift cash counts
-  const otherCash = otherPayments.filter(x => inR(x.date, x.at) && (x.mode || 'Cash') === 'Cash').reduce((a, x) => a + num(x.amount), 0);
-  const base = anchor ? num(anchor.cash) : 0;
+  const tracked = !anchor || (anchor.mobile !== undefined && anchor.mobile !== null);
+  const R = flowsWhere((d, ts) => !!d && d <= asOf && (!anchor || afterCount(d, ts, A, ct)), tracked);
+  let openCount = 0; allShifts.forEach(sh => { if(sh.date && sh.date <= asOf && sh.status !== 'closed' && (!anchor || sh.date >= A)) openCount++; });
+  const base = anchor ? num(anchor.cash) : 0, mobileBase = anchor ? num(anchor.mobile) : 0;
+  const cashTotal = base + R.shiftCash - R.supCash - R.purCash - R.othCash;
+  const mobileTotal = mobileBase + R.shiftMobile - R.supMobile - R.purMobile - R.othMobile;
   const staleDays = anchor ? Math.round((new Date(asOf + 'T00:00:00') - new Date(A + 'T00:00:00')) / 86400000) : null;
-  return { asOf, anchor, A, ct, base, shiftCash, shiftCount, autoUsed, openCount, supplierCash, cashPurch, tillPurch, otherCash, total: base + shiftCash - supplierCash - cashPurch - otherCash, staleDays };
+  return { asOf, anchor, A, ct, base, mobileBase, shiftCash: R.shiftCash, shiftMobile: R.shiftMobile, shiftCount: R.shiftCount, autoUsed: R.autoUsed, openCount,
+    supplierCash: R.supCash, supplierMobile: R.supMobile, cashPurch: R.purCash, mobilePurch: R.purMobile, tillPurch: R.tillPurch, otherCash: R.othCash, otherMobile: R.othMobile,
+    cashTotal, mobileTotal, total: cashTotal + mobileTotal, staleDays, mobileTracked: tracked };
 }
 function setCashAsOf(v){ cashAsOf = v || ''; renderCashAtHand(); }
 function renderCashAtHand(){
@@ -4389,21 +4441,25 @@ function renderCashAtHand(){
   const pd = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const tm = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const row = (sign, label, v, sub) => `<tr><td>${sign} ${label}${sub ? ` <span style="opacity:0.6;font-size:0.72rem;">${sub}</span>` : ''}</td><td>${sign === '&minus;' && v ? '&minus; ' : ''}${fmt(v)}</td></tr>`;
+  const grp = (label, v) => `<tr class="grp"><td>${label}</td><td>${fmt(v)}</td></tr>`;
   const notes = [];
-  if(!c.anchor) notes.push('No Daily Balancing cash count found, so this is only the cash movement recorded so far. Add a Daily Balancing record to anchor it.');
-  else if(c.staleDays > 14) notes.push(`The last cash count is ${c.staleDays} days old. Record a Daily Balancing to refresh it.`);
+  if(!c.anchor) notes.push('No Daily Balancing count found, so this is only the movement recorded so far. Add a Daily Balancing record to anchor it.');
+  else if(c.staleDays > 14) notes.push(`The last count is ${c.staleDays} days old. Record a Daily Balancing to refresh it.`);
   if(c.autoUsed) notes.push(`${c.autoUsed} shift(s) were closed by the system, so their expected cash is used instead of a count.`);
   if(c.openCount) notes.push(`${c.openCount} shift(s) are still open and are not included yet.`);
-  if(c.ct){   // cash payments recorded after the count but dated before it are assumed to be inside the count: show them so nothing hides
-    const late = [...supplierPayments, ...otherPayments].filter(x => (x.mode || 'Cash') === 'Cash' && x.date && x.date < c.A && x.date <= asOf && x.at && new Date(x.at) > new Date(c.ct));
-    if(late.length) notes.push(`${late.length} cash payment(s) worth UGX ${fmt(late.reduce((a, x) => a + (parseFloat(x.amount) || 0), 0))} were recorded after the count but are dated before it, so they are treated as already inside the count. If they were paid today, change their date.`);
+  if(c.ct){   // payments recorded after the count but dated before it are assumed to be inside the count: show them so nothing hides
+    const late = [...supplierPayments, ...otherPayments].filter(x => ['Cash', 'Mobile Money'].includes(x.mode || 'Cash') && x.date && x.date < c.A && x.date <= asOf && x.at && new Date(x.at) > new Date(c.ct));
+    if(late.length) notes.push(`${late.length} payment(s) worth UGX ${fmt(late.reduce((a, x) => a + (parseFloat(x.amount) || 0), 0))} were recorded after the count but are dated before it, so they are treated as already inside the count. If they were paid today, change their date.`);
   }
+  if(c.anchor && !c.mobileTracked) notes.push('The last count has no mobile money figure, so mobile money is not followed yet. Edit that record (or add a new one) and enter the mobile money balance.');
+  else if(c.mobileTotal < 0) notes.push('Mobile money is below zero. Mobile money was paid out that was not in the last count. Record the mobile money balance in Daily Balancing.');
   if(liveErrors.otherPayments) notes.push('Other payments could not be read from the database (' + liveErrors.otherPayments + '). They are missing from this figure.');
   if(liveErrors.supplierPayments) notes.push('Supplier payments could not be refreshed (' + liveErrors.supplierPayments + ').');
   box.innerHTML = `<div class="cah">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.8rem;">
-      <div><div class="lbl">Cash at hand ${asOf === today ? 'today' : 'on ' + pd(asOf)}</div><div class="big">UGX ${fmt(c.total)}</div>
-      <div style="font-size:0.78rem;opacity:0.8;">${c.anchor ? (c.ct ? `Cash counted on ${pd(c.A)} at ${tm(c.ct)}, plus everything recorded after that time` : `Cash counted on ${pd(c.A)}. The time of the count is not recorded, so payments that day are assumed to be inside it. <a style="color:#7fe0a8;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="setCountTime('${c.A}')">Set the time</a>`) : 'Cash movement recorded so far'}</div>
+      <div><div class="lbl">Cash in hand ${asOf === today ? 'today' : 'on ' + pd(asOf)} <span style="opacity:0.7;text-transform:none;letter-spacing:0;">(cash + mobile money)</span></div><div class="big">UGX ${fmt(c.total)}</div>
+      <div style="font-size:0.8rem;opacity:0.9;margin-top:0.1rem;">Cash UGX ${fmt(c.cashTotal)} &nbsp;+&nbsp; Mobile money UGX ${fmt(c.mobileTotal)}</div>
+      <div style="font-size:0.78rem;opacity:0.8;margin-top:0.25rem;">${c.anchor ? (c.ct ? `Counted on ${pd(c.A)} at ${tm(c.ct)}, plus everything recorded after that time` : `Counted on ${pd(c.A)}. The time of the count is not recorded, so payments that day are assumed to be inside it. <a style="color:#7fe0a8;font-weight:700;cursor:pointer;text-decoration:underline;" onclick="setCountTime('${c.A}')">Set the time</a>`) : 'Movement recorded so far'}</div>
       <div style="font-size:0.68rem;opacity:0.6;margin-top:0.2rem;">${liveUpdatedAt ? 'Updated ' + liveUpdatedAt.toLocaleTimeString('en-GB') : 'Not refreshed yet'} <a style="color:#7fe0a8;cursor:pointer;text-decoration:underline;" onclick="refreshLiveCash(true)">Refresh now</a></div></div>
       <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;"><label style="font-size:0.72rem;opacity:0.8;">As of</label><input type="date" value="${asOf}" max="${today}" onchange="setCashAsOf(this.value)">
         ${asOf !== today ? `<button class="btn" style="padding:0.35rem 0.7rem;" onclick="setCashAsOf('')">Today</button>` : ''}
@@ -4411,11 +4467,18 @@ function renderCashAtHand(){
         <button class="btn" style="padding:0.35rem 0.7rem;" onclick="switchTab('payments')"><i class="fas fa-list"></i> Payments</button></div>
     </div>
     <table><tbody>
+      ${grp('Physical cash', c.cashTotal)}
       ${row('', 'Cash counted at last balancing', c.base, c.anchor ? pd(c.A) + (c.ct ? ', ' + tm(c.ct) : '') : '')}
       ${row('+', 'Cash collected in shifts', c.shiftCash, c.shiftCount + ' shift(s), after till expenses and purchases')}
       ${row('&minus;', 'Supplier payments in cash', c.supplierCash)}
       ${row('&minus;', 'Purchases paid in cash', c.cashPurch, c.tillPurch ? 'not counting UGX ' + fmt(c.tillPurch) + ' paid from the till' : '')}
       ${row('&minus;', 'Other cash payments (salary, rent, banking)', c.otherCash)}
+      ${grp('Mobile money', c.mobileTotal)}
+      ${row('', 'Mobile money at last balancing', c.mobileBase)}
+      ${row('+', 'Mobile money received in shifts', c.shiftMobile, 'MTN + Airtel')}
+      ${row('&minus;', 'Supplier payments by mobile money', c.supplierMobile)}
+      ${row('&minus;', 'Purchases paid by mobile money', c.mobilePurch)}
+      ${row('&minus;', 'Other payments by mobile money', c.otherMobile)}
     </tbody></table>
     ${notes.map(n => `<div class="note"><i class="fas fa-triangle-exclamation"></i> ${esc(n)}</div>`).join('')}
   </div>`;
@@ -4511,7 +4574,7 @@ function renderPaymentsReport(){
     <div class="sum-card flag-amber"><div class="sum-label"><i class="fas fa-money-bill-wave"></i> Total paid out</div><div class="sum-value">${fmt(r.total)}</div><div class="sum-sub">${r.rows.length} payment(s)</div></div>
     <div class="sum-card"><div class="sum-label"><i class="fas fa-coins"></i> In cash</div><div class="sum-value">${fmt(r.cash)}</div></div>
     <div class="sum-card"><div class="sum-label"><i class="fas fa-mobile-alt"></i> Mobile money and bank</div><div class="sum-value">${fmt(r.nonCash)}</div></div>
-    <div class="sum-card"><div class="sum-label"><i class="fas fa-wallet"></i> Cash at hand today</div><div class="sum-value">${fmt(todayCash.total)}</div><div class="sum-sub"><a style="cursor:pointer;color:#0b5a8a;font-weight:700;" onclick="switchTab('audit')">See how it is worked out</a></div></div></div>`;
+    <div class="sum-card"><div class="sum-label"><i class="fas fa-wallet"></i> Cash + mobile money today</div><div class="sum-value">${fmt(todayCash.total)}</div><div class="sum-sub"><a style="cursor:pointer;color:#0b5a8a;font-weight:700;" onclick="switchTab('audit')">See how it is worked out</a></div></div></div>`;
   const tbl = (head, rowsH) => `<div class="table-card"><div class="table-scroll"><table><thead><tr>${head.map((x, i) => `<th${i > 0 ? ' style="text-align:right;"' : ''}>${x}</th>`).join('')}</tr></thead><tbody>${rowsH || `<tr><td colspan="${head.length}" style="text-align:center;padding:1rem;color:#7b8fa0;">Nothing in this period.</td></tr>`}</tbody></table></div></div>`;
   h += '<div class="er-two" style="margin-top:1.2rem;"><div><div class="section-title"><i class="fas fa-tags"></i> By type</div>' + tbl(['Type', 'Payments', 'Total'], r.byCat.map(g => `<tr><td>${esc(g.key)}</td><td style="text-align:right;">${g.count}</td><td style="text-align:right;font-weight:600;">${fmt(g.total)}</td></tr>`).join('')) +
     '</div><div><div class="section-title"><i class="fas fa-credit-card"></i> By how it was paid</div>' + tbl(['Paid by', 'Payments', 'Total'], r.byMode.map(g => `<tr><td>${esc(g.key)}</td><td style="text-align:right;">${g.count}</td><td style="text-align:right;font-weight:600;">${fmt(g.total)}</td></tr>`).join('')) + '</div></div>';
@@ -4549,7 +4612,7 @@ function prBuildPdf(r){
     doc.setFillColor(...NAVY); doc.rect(0, 0, W, 22, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...WHITE); doc.text('Payments Report', M, 11.5);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(190, 205, 218); doc.text(`${loc}  |  ${pd(r.from)} to ${pd(r.to)}`, M, 16.5); };
   band();
-  const tw = (W - 2 * M - 12) / 4, tiles = [['Total paid out', 'UGX ' + n0(r.total), r.rows.length + ' payments'], ['In cash', 'UGX ' + n0(r.cash), ''], ['Mobile money and bank', 'UGX ' + n0(r.nonCash), ''], ['Cash at hand today', 'UGX ' + n0(cashAtHand(_ymd(new Date())).total), '']];
+  const tw = (W - 2 * M - 12) / 4, tiles = [['Total paid out', 'UGX ' + n0(r.total), r.rows.length + ' payments'], ['In cash', 'UGX ' + n0(r.cash), ''], ['Mobile money and bank', 'UGX ' + n0(r.nonCash), ''], ['Cash + mobile money today', 'UGX ' + n0(cashAtHand(_ymd(new Date())).total), '']];
   tiles.forEach(([l, v, sub], i) => { const x = M + i * (tw + 4); doc.setFillColor(...WHITE); doc.setDrawColor(...LINE); doc.roundedRect(x, 30, tw, 22, 2.5, 2.5, 'FD');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(6.3); doc.setTextColor(...MUTED); doc.text(l.toUpperCase(), x + 4, 36); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(v, x + 4, 43.5);
     if(sub){ doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUTED); doc.text(sub, x + 4, 49); } });
@@ -4586,6 +4649,8 @@ let liveUpdatedAt = null, liveBusy = false;
 async function refreshLiveCash(manual){
   if(liveBusy || !firebaseReady || !currentLocationId || !currentUser) return;
   liveBusy = true;
+  const startedAt = Date.now();   // anything you change while this fetch is in flight is newer than the data it brings back
+  const touchedSince = o => ['editedAt', 'closedAt', 'countedAt', 'reopenedAt'].some(k => o && o[k] && new Date(o[k]).getTime() > startedAt);
   try {
     const ref = db.collection('locations').doc(currentLocationId);
     liveErrors = {};
@@ -4595,14 +4660,14 @@ async function refreshLiveCash(manual){
     if(shSnap) shSnap.forEach(doc => {
       const fresh = { id: doc.id, ...doc.data() }, local = allShifts.find(x => x.id === doc.id);
       if(!local) allShifts.push(fresh);
-      else if(!(currentShiftId === doc.id && local.status === 'open')) Object.assign(local, fresh);
+      else if(!(currentShiftId === doc.id && local.status === 'open') && !touchedSince(local)) Object.assign(local, fresh);
     });
     if(shSnap) sortAllShifts();
     // lists: server records replace local copies; things not yet saved stay; things deleted elsewhere (seen before, now gone) go
     const kn = (refreshLiveCash._known = refreshLiveCash._known || { sp: new Set(), op: new Set(), cl: new Set() });
     const merge = (local, snap, keyOf, known, build) => {
       const fresh = []; snap.forEach(doc => fresh.push(build(doc))); const fm = new Map(fresh.map(x => [keyOf(x), x])), out = [];
-      local.forEach(l => { const k = keyOf(l); if(fm.has(k)){ out.push(fm.get(k)); fm.delete(k); } else if(!known.has(k)) out.push(l); });
+      local.forEach(l => { const k = keyOf(l); if(fm.has(k)){ if(!touchedSince(l)){ const f = fm.get(k); Object.keys(l).forEach(kk => delete l[kk]); Object.assign(l, f); } out.push(l); fm.delete(k); } else if(!known.has(k)) out.push(l); });   // update in place, so a record you are editing keeps working
       fm.forEach(x => out.push(x)); known.clear(); fresh.forEach(x => known.add(keyOf(x))); return out;
     };
     const none = { forEach: () => {} };
@@ -4649,33 +4714,26 @@ function cashDay(d){
   const num = v => parseFloat(v) || 0;
   const cl = weeklyClosures.find(c => c.date === d), ct = cl ? countTimeFor(cl) : null;
   const post = ts => !!(ct && ts && new Date(ts) > new Date(ct));   // recorded after the count that day
-  const z = () => ({ inShifts: 0, supplier: 0, purchases: 0, other: 0 }), pre = z(), aft = z();
-  let shiftCount = 0, autoUsed = 0, open = 0;
-  const tillPre = { v: 0 }, tillAft = { v: 0 };
-  allShifts.forEach(sh => {
-    if(sh.date !== d) return;
-    if(sh.status !== 'closed'){ open++; return; }
-    const t = post(sh.closedAt) ? aft : pre, tp = t === aft ? tillAft : tillPre, fl = num(sh.openingFloat);
-    if(sh.closedBy === 'auto' && !sh.reopenedByCashier){ t.inShifts += num(sh.cashExpected) - fl; autoUsed++; } else t.inShifts += num(sh.counted) - fl;
-    shiftCount++; tp.v += num(sh.purchasesPaid);
-  });
-  supplierPayments.forEach(x => { if(x.date === d && (x.mode || 'Cash') === 'Cash') (post(x.at) ? aft : pre).supplier += num(x.amount); });
-  Object.keys(allMonthsData).forEach(mk => (allMonthsData[mk].purchases || []).forEach(pu => { if(pu.date === d && (pu.payment || '').toLowerCase() === 'cash') (post(pu.createdAt) ? aft : pre).purchases += num(pu.total); }));
-  otherPayments.forEach(x => { if(x.date === d && (x.mode || 'Cash') === 'Cash') (post(x.at) ? aft : pre).other += num(x.amount); });
-  pre.purchases -= tillPre.v; aft.purchases -= tillAft.v;
-  const outsPre = pre.supplier + pre.purchases + pre.other + (cl ? num(cl.out) : 0), outsAft = aft.supplier + aft.purchases + aft.other;
-  return { inShifts: pre.inShifts + aft.inShifts, shiftCount, autoUsed, open, supplier: pre.supplier + aft.supplier, purchases: pre.purchases + aft.purchases, other: pre.other + aft.other, out: cl ? num(cl.out) : 0,
-    count: cl ? num(cl.cash) : null, countTime: ct, preIn: pre.inShifts, postIn: aft.inShifts, preOuts: outsPre, postOuts: outsAft };
+  const gov = weeklyClosures.filter(c => c.date && c.date <= d).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  const tracked = !gov || (gov.mobile !== undefined && gov.mobile !== null);
+  const pre = flowsWhere((dd, ts) => dd === d && !post(ts), tracked), aft = flowsWhere((dd, ts) => dd === d && post(ts), tracked);
+  const outsOf = R => R.supCash + R.supMobile + R.purCash + R.purMobile + R.othCash + R.othMobile;
+  let open = 0; allShifts.forEach(sh => { if(sh.date === d && sh.status !== 'closed') open++; });
+  const out = cl ? num(cl.out) : 0;
+  return { inShifts: pre.shiftCash + aft.shiftCash, inMobile: pre.shiftMobile + aft.shiftMobile, shiftCount: pre.shiftCount + aft.shiftCount, autoUsed: pre.autoUsed + aft.autoUsed, open,
+    supplier: pre.supCash + pre.supMobile + aft.supCash + aft.supMobile, purchases: pre.purCash + pre.purMobile + aft.purCash + aft.purMobile, other: pre.othCash + pre.othMobile + aft.othCash + aft.othMobile, out,
+    count: cl ? num(cl.cash) + num(cl.mobile) : null, countTime: ct,
+    preIn: pre.shiftCash + pre.shiftMobile, postIn: aft.shiftCash + aft.shiftMobile, preOuts: outsOf(pre) + out, postOuts: outsOf(aft) };
 }
 function cashBook(from, to){
   const opening = cashAtHand(orAddDays(from, -1)).total; let bal = opening;
   const rows = []; let tIn = 0, tOut = 0, tAdj = 0, nCounts = 0;
   for(let i = 0, n = orDays(from, to); i < n; i++){
     const d = orAddDays(from, i), f = cashDay(d), outs = f.supplier + f.purchases + f.other + f.out, before = bal;
-    const calc = bal + f.preIn - f.preOuts; let adj = 0, closing = bal + f.inShifts - outs;
+    const calc = bal + f.preIn - f.preOuts; let adj = 0, closing = bal + f.inShifts + f.inMobile - outs;
     if(f.count !== null){ adj = f.count - calc; closing = f.count + f.postIn - f.postOuts; nCounts++; }
-    rows.push({ date: d, opening: before, ...f, outs, adj, closing, active: !!(f.inShifts || f.supplier || f.purchases || f.other || f.out || f.count !== null || f.open) });
-    bal = closing; tIn += f.inShifts; tOut += outs; tAdj += adj;
+    rows.push({ date: d, opening: before, ...f, outs, adj, closing, active: !!(f.inShifts || f.inMobile || f.supplier || f.purchases || f.other || f.out || f.count !== null || f.open) });
+    bal = closing; tIn += f.inShifts + f.inMobile; tOut += outs; tAdj += adj;
   }
   return { from, to, opening, closing: bal, tIn, tOut, tAdj, nCounts, rows };
 }
@@ -4706,24 +4764,24 @@ function renderCashBook(){
   const pd = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
   const z = v => Math.abs(v) < 0.5 ? '<span style="color:#b6c3cf;">—</span>' : fmt(v);
   let h = `<div class="summary-grid">
-    <div class="sum-card"><div class="sum-label">Cash at start</div><div class="sum-value">${fmt(r.opening)}</div><div class="sum-sub">before ${from}</div></div>
-    <div class="sum-card"><div class="sum-label"><i class="fas fa-arrow-down"></i> Cash in from shifts</div><div class="sum-value" style="color:#1d7a4b;">${fmt(r.tIn)}</div></div>
-    <div class="sum-card"><div class="sum-label"><i class="fas fa-arrow-up"></i> Cash paid out</div><div class="sum-value" style="color:#b33a3a;">${fmt(r.tOut)}</div></div>
+    <div class="sum-card"><div class="sum-label">In hand at start</div><div class="sum-value">${fmt(r.opening)}</div><div class="sum-sub">before ${from}</div></div>
+    <div class="sum-card"><div class="sum-label"><i class="fas fa-arrow-down"></i> Received from shifts</div><div class="sum-value" style="color:#1d7a4b;">${fmt(r.tIn)}</div></div>
+    <div class="sum-card"><div class="sum-label"><i class="fas fa-arrow-up"></i> Paid out</div><div class="sum-value" style="color:#b33a3a;">${fmt(r.tOut)}</div></div>
     <div class="sum-card ${Math.abs(r.tAdj) > 0.5 ? 'flag-amber' : ''}"><div class="sum-label"><i class="fas fa-scale-balanced"></i> Found at counts</div><div class="sum-value">${fmtSigned(r.tAdj)}</div><div class="sum-sub">${r.nCounts} count(s): difference between the book and the cash counted</div></div>
-    <div class="sum-card flag-green"><div class="sum-label"><i class="fas fa-wallet"></i> Cash at hand ${to === today ? 'today' : 'on ' + to}</div><div class="sum-value">${fmt(r.closing)}</div>${to !== today ? `<div class="sum-sub">Today: ${fmt(now.total)}</div>` : ''}</div></div>`;
+    <div class="sum-card flag-green"><div class="sum-label"><i class="fas fa-wallet"></i> Cash + mobile money ${to === today ? 'today' : 'on ' + to}</div><div class="sum-value">${fmt(r.closing)}</div>${to !== today ? `<div class="sum-sub">Today: ${fmt(now.total)}</div>` : ''}</div></div>`;
   h += '<div style="height:1rem"></div>' + cbChart(r.rows);
   const act = r.rows.filter(x => x.active);
-  h += '<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th style="text-align:right;">Opening</th><th style="text-align:right;">From shifts</th><th style="text-align:right;">Supplier payments</th><th style="text-align:right;">Cash purchases</th><th style="text-align:right;">Other payments</th><th style="text-align:right;">Banked / taken out</th><th style="text-align:right;">Count difference</th><th style="text-align:right;">Closing</th></tr></thead><tbody>' +
-    (act.length ? act.map(x => `<tr${x.count !== null ? ' style="background:#fff9ec;"' : ''}><td>${pd(x.date)}${x.open ? ' <span class="badge-pill amber" title="A shift is still open that day and is not counted yet">open shift</span>' : ''}${x.autoUsed ? ' <span class="badge-pill" title="Closed by the system, so expected cash is used">auto-closed</span>' : ''}</td><td style="text-align:right;">${fmt(x.opening)}</td><td style="text-align:right;color:#1d7a4b;">${z(x.inShifts)}</td><td style="text-align:right;">${z(x.supplier)}</td><td style="text-align:right;">${z(x.purchases)}</td><td style="text-align:right;">${z(x.other)}</td><td style="text-align:right;">${z(x.out)}</td><td style="text-align:right;${x.count !== null && Math.abs(x.adj) > 0.5 ? 'color:#b33a3a;font-weight:600;' : ''}">${x.count !== null ? (Math.abs(x.adj) < 0.5 ? 'Counted, matches' : fmtSigned(x.adj)) : '<span style="color:#b6c3cf;">—</span>'}</td><td style="text-align:right;font-weight:700;">${fmt(x.closing)}${x.count !== null ? ' <span title="Cash counted' + (x.countTime ? ' at ' + new Date(x.countTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') + '" style="color:#f5a623;">&#9679;</span>' : ''}</td></tr>`).join('') : '<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:#7b8fa0;">Nothing was recorded on any day in this range.</td></tr>') +
+  h += '<div class="table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th style="text-align:right;">Opening</th><th style="text-align:right;">Cash from shifts</th><th style="text-align:right;">Mobile money from shifts</th><th style="text-align:right;">Supplier payments</th><th style="text-align:right;">Purchases paid</th><th style="text-align:right;">Other payments</th><th style="text-align:right;">Banked / taken out</th><th style="text-align:right;">Count difference</th><th style="text-align:right;">Closing</th></tr></thead><tbody>' +
+    (act.length ? act.map(x => `<tr${x.count !== null ? ' style="background:#fff9ec;"' : ''}><td>${pd(x.date)}${x.open ? ' <span class="badge-pill amber" title="A shift is still open that day and is not counted yet">open shift</span>' : ''}${x.autoUsed ? ' <span class="badge-pill" title="Closed by the system, so expected cash is used">auto-closed</span>' : ''}</td><td style="text-align:right;">${fmt(x.opening)}</td><td style="text-align:right;color:#1d7a4b;">${z(x.inShifts)}</td><td style="text-align:right;color:#1d7a4b;">${z(x.inMobile)}</td><td style="text-align:right;">${z(x.supplier)}</td><td style="text-align:right;">${z(x.purchases)}</td><td style="text-align:right;">${z(x.other)}</td><td style="text-align:right;">${z(x.out)}</td><td style="text-align:right;${x.count !== null && Math.abs(x.adj) > 0.5 ? 'color:#b33a3a;font-weight:600;' : ''}">${x.count !== null ? (Math.abs(x.adj) < 0.5 ? 'Counted, matches' : fmtSigned(x.adj)) : '<span style="color:#b6c3cf;">—</span>'}</td><td style="text-align:right;font-weight:700;">${fmt(x.closing)}${x.count !== null ? ' <span title="Cash counted' + (x.countTime ? ' at ' + new Date(x.countTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '') + '" style="color:#f5a623;">&#9679;</span>' : ''}</td></tr>`).join('') : '<tr><td colspan="10" style="text-align:center;padding:1.5rem;color:#7b8fa0;">Nothing was recorded on any day in this range.</td></tr>') +
     '</tbody></table></div></div>';
-  h += '<div style="font-size:0.75rem;color:#7b8fa0;margin-top:0.8rem;line-height:1.5;"><b>How it works.</b> Cash from shifts is the cash counted at the end of each closed shift, less the opening float, so till expenses and purchases paid from the till are already taken off. Payments are the cash ones only; mobile money and bank payments do not change cash at hand. On a day when Daily Balancing cash was counted, the book is reset to the counted figure and the gap is shown as the count difference. A count is taken to include everything on its own date. Open shifts are not included until they are closed.</div>';
+  h += '<div style="font-size:0.75rem;color:#7b8fa0;margin-top:0.8rem;line-height:1.5;"><b>How it works.</b> The book follows cash and mobile money together. Cash from shifts is the cash counted at the end of each closed shift, less the opening float, so till expenses and purchases paid from the till are already taken off. Mobile money from shifts is the MTN and Airtel amount taken in each shift. Payments made in cash or by mobile money take money out; bank payments do not. On a day when Daily Balancing cash was counted, the book is reset to the counted figure and the gap is shown as the count difference. A count is taken to include everything on its own date. Open shifts are not included until they are closed.</div>';
   box.innerHTML = h;
 }
 function cbDownloadExcel(){
   if(typeof XLSX === 'undefined'){ showToast('Excel library not loaded', 'error'); return; }
   renderCashBook(); const r = cbLast; if(!r) return;
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.rows.map(x => ({ Date: x.date, Opening: Math.round(x.opening), 'Cash from shifts': Math.round(x.inShifts), 'Supplier payments (cash)': Math.round(x.supplier), 'Cash purchases': Math.round(x.purchases), 'Other payments (cash)': Math.round(x.other), 'Banked / taken out': Math.round(x.out), 'Cash counted': x.count === null ? '' : Math.round(x.count), 'Count difference': x.count === null ? '' : Math.round(x.adj), Closing: Math.round(x.closing) }))), 'Cash book');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.rows.map(x => ({ Date: x.date, Opening: Math.round(x.opening), 'Cash from shifts': Math.round(x.inShifts), 'Mobile money from shifts': Math.round(x.inMobile), 'Supplier payments (cash and mobile money)': Math.round(x.supplier), 'Purchases paid': Math.round(x.purchases), 'Other payments (cash and mobile money)': Math.round(x.other), 'Banked / taken out': Math.round(x.out), 'Cash counted': x.count === null ? '' : Math.round(x.count), 'Count difference': x.count === null ? '' : Math.round(x.adj), Closing: Math.round(x.closing) }))), 'Cash book');
   XLSX.writeFile(wb, `Cash_Book_${r.from}_to_${r.to}.xlsx`);
 }
 
@@ -5292,15 +5350,15 @@ function computeAuditFlags(){
     const stockCost = parseFloat(row.stockCost || row.stock || 0);
     const stockPrice = parseFloat(row.stockPrice || 0);
     const credit = parseFloat(row.credit || 0);
-    const cash = parseFloat(row.cash || 0);
-    if(i===0) return { ...row, stockCost, stockPrice, credit, cash, stockCostDelta:null, creditDelta:null, cashDelta:null, flag:'green', flagNote:'First record (baseline)' };
+    const cash = parseFloat(row.cash || 0), mobile = parseFloat(row.mobile || 0), inHand = cash + mobile;
+    if(i===0) return { ...row, stockCost, stockPrice, credit, cash, mobile, inHand, stockCostDelta:null, creditDelta:null, cashDelta:null, flag:'green', flagNote:'First record (baseline)' };
     const prev = sorted[i-1];
     const prevCost = parseFloat(prev.stockCost || prev.stock || 0);
     const prevCredit = parseFloat(prev.credit || 0);
-    const prevCash = parseFloat(prev.cash || 0);
+    const prevCash = parseFloat(prev.cash || 0) + parseFloat(prev.mobile || 0);
     const scd = stockCost - prevCost;
     const cd = credit - prevCredit;
-    const cad = cash - prevCash;
+    const cad = inHand - prevCash;
     const scp = prevCost ? (scd/prevCost)*100 : 0;
     const cp = prevCredit ? (cd/prevCredit)*100 : 0;
     const cap = prevCash ? (cad/prevCash)*100 : 0;
@@ -5313,7 +5371,7 @@ function computeAuditFlags(){
     else if(cp<-10){flag='amber';note=`Credit dropped ${Math.abs(cp).toFixed(1)}%`;}
     else if(cap<-15){flag='amber';note=`Cash dropped ${Math.abs(cap).toFixed(1)}%`;}
     else if(cp>30){flag='amber';note=`Credit increased ${cp.toFixed(1)}%`;}
-    return { ...row, stockCost, stockPrice, credit, cash, stockCostDelta:scd, creditDelta:cd, cashDelta:cad, stockPct:scp, creditPct:cp, cashPct:cap, flag, flagNote:note };
+    return { ...row, stockCost, stockPrice, credit, cash, mobile, inHand, stockCostDelta:scd, creditDelta:cd, cashDelta:cad, stockPct:scp, creditPct:cp, cashPct:cap, flag, flagNote:note };
   });
 }
 function renderAudit(){
@@ -5329,7 +5387,7 @@ function renderAudit(){
   const addTitle = document.getElementById('auditAddTitle'), addCard = document.getElementById('auditAddCard');
   if(addTitle) addTitle.style.display = monthIsClosed ? 'none' : '';
   if(addCard) addCard.style.display = monthIsClosed ? 'none' : '';
-  try { refreshBalancingCredit(); } catch(e) { console.warn(e); }
+  try { refreshBalancingCredit(); balPreview(); } catch(e) { console.warn(e); }
   const dIn = document.getElementById('newClosureDate');
   if(dIn && currentMonthKey){ const [yy,mm] = currentMonthKey.split('-').map(Number); const last = new Date(yy, mm, 0).getDate(); dIn.min = currentMonthKey + '-01'; dIn.max = currentMonthKey + '-' + String(last).padStart(2,'0'); }
   const redCount = audit.filter(a=>a.flag==='red').length, amberCount = audit.filter(a=>a.flag==='amber').length, greenCount = audit.filter(a=>a.flag==='green').length;
@@ -5355,7 +5413,7 @@ function renderAudit(){
       <button class="btn" style="padding:0.3rem 0.55rem;font-size:0.65rem;margin-right:0.15rem;" onclick="editDailyBalancing('${row.date}')" title="Edit"><i class="fas fa-edit"></i></button>
       <button class="btn btn-danger" style="padding:0.3rem 0.55rem;font-size:0.65rem;" onclick="deleteDailyBalancing('${row.date}')" title="Delete"><i class="fas fa-trash"></i></button>
     ` : '';
-    return `<tr class="${rowClass}"><td style="font-weight:600;color:#6a7f94;">${audit.length-i}</td><td>${new Date(row.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td><td style="font-weight:600;">${fmt(row.stockCost)}</td><td style="font-weight:600;color:#0b5d99;">${fmt(row.stockPrice)}</td><td style="font-weight:600;">${fmt(row.credit)}</td><td style="font-weight:600;">${fmt(row.cash)}</td><td>${scd}</td><td>${cd}</td><td>${cad}</td><td>${badge} <span style="font-size:0.72rem;color:#5f7385;display:block;margin-top:0.2rem;">${row.flagNote}</span></td><td>${actionBtns}</td></tr>`;
+    return `<tr class="${rowClass}"><td style="font-weight:600;color:#6a7f94;">${audit.length-i}</td><td>${new Date(row.date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</td><td style="font-weight:600;">${fmt(row.stockCost)}</td><td style="font-weight:600;color:#0b5d99;">${fmt(row.stockPrice)}</td><td style="font-weight:600;">${fmt(row.credit)}</td><td style="font-weight:600;">${fmt(row.inHand ?? row.cash)}${(row.mobile || 0) > 0 ? `<div style="font-size:0.68rem;color:#7b8fa0;font-weight:500;">cash ${fmt(row.cash)} · mobile ${fmt(row.mobile)}</div>` : ''}</td><td>${scd}</td><td>${cd}</td><td>${cad}</td><td>${badge} <span style="font-size:0.72rem;color:#5f7385;display:block;margin-top:0.2rem;">${row.flagNote}</span></td><td>${actionBtns}</td></tr>`;
   }).join('');
 }
 
@@ -5372,7 +5430,8 @@ async function editDailyBalancing(dateStr){
       { name: 'stockCost', label: 'Total stock cost (UGX)', type: 'number', value: rec.stockCost ?? rec.stock ?? 0, half: true },
       { name: 'stockPrice', label: 'Total stock price (UGX)', type: 'number', value: rec.stockPrice ?? 0, half: true },
       { name: 'credit', label: 'Total credit (UGX)', type: 'number', value: rec.credit ?? 0, half: true, hint: `Suppliers ledger says UGX ${fmt(ledgerNow)} was owed on this date.`, fill: { label: 'Use ledger figure', value: ledgerNow } },
-      { name: 'cash', label: 'Cash at hand (UGX)', type: 'number', value: rec.cash ?? 0, half: true }
+      { name: 'cash', label: 'Cash counted (UGX)', type: 'number', value: rec.cash ?? 0, half: true },
+      { name: 'mobile', label: 'Mobile money (UGX)', type: 'number', value: rec.mobile ?? 0, half: true, hint: 'MTN and Airtel balance. It is added to the cash in hand.' }
     ]
   });
   if(!bv) return;
@@ -5381,14 +5440,14 @@ async function editDailyBalancing(dateStr){
   rec.stock = rec.stockCost;
   rec.credit = parseFloat(bv.credit) || 0;
   rec.ledgerCredit = ledgerNow; rec.creditSource = rec.credit === ledgerNow ? 'ledger' : 'manual';
-  const newCash = parseFloat(bv.cash) || 0;
-  if(newCash !== (parseFloat(rec.cash) || 0)) rec.countedAt = new Date().toISOString();   // a new cash figure is a new count
-  rec.cash = newCash;
+  const newCash = parseFloat(bv.cash) || 0, newMobile = parseFloat(bv.mobile) || 0;
+  if(newCash !== (parseFloat(rec.cash) || 0) || newMobile !== (parseFloat(rec.mobile) || 0)) rec.countedAt = new Date().toISOString();   // a new cash or mobile money figure is a new count
+  rec.cash = newCash; rec.mobile = newMobile;
   rec.editedAt = new Date().toISOString();
   rec.editedBy = currentUser.username;
   try {
     await saveClosureToFirestore(rec);
-    addLog('Edit Daily Balancing', `${dateStr} — cost ${fmt(rec.stockCost)}, price ${fmt(rec.stockPrice)}, credit ${fmt(rec.credit)}, cash ${fmt(rec.cash)}`);
+    addLog('Edit Daily Balancing', `${dateStr} — cost ${fmt(rec.stockCost)}, price ${fmt(rec.stockPrice)}, credit ${fmt(rec.credit)}, cash ${fmt(rec.cash)}${rec.mobile ? ', mobile money ' + fmt(rec.mobile) : ''}`);
     renderAudit();
     showToast('Daily balancing record updated', 'success');
   } catch(e) { showToast('Failed to update: ' + e.message, 'error'); }
@@ -5398,7 +5457,7 @@ async function deleteDailyBalancing(dateStr){
   if(isBalancingMonthClosed(dateStr)){ showToast('Month is closed', 'error'); return; }
   const rec = weeklyClosures.find(w => w.date === dateStr);
   if(!rec){ showToast('Record not found', 'error'); return; }
-  if(!confirm(`Delete daily balancing record for ${dateStr}?\n\nStock Cost: ${fmt(rec.stockCost||rec.stock||0)}\nStock Price: ${fmt(rec.stockPrice||0)}\nCredit: ${fmt(rec.credit)}\nCash: ${fmt(rec.cash)}\n\nThis cannot be undone.`)) return;
+  if(!confirm(`Delete daily balancing record for ${dateStr}?\n\nStock Cost: ${fmt(rec.stockCost||rec.stock||0)}\nStock Price: ${fmt(rec.stockPrice||0)}\nCredit: ${fmt(rec.credit)}\nCash: ${fmt(rec.cash)}${rec.mobile ? '\nMobile money: ' + fmt(rec.mobile) : ''}\n\nThis cannot be undone.`)) return;
   try {
     if(firebaseReady && currentLocationId){ await db.collection('locations').doc(currentLocationId).collection('weeklyClosures').doc(dateStr).delete(); }
     weeklyClosures = weeklyClosures.filter(w => w.date !== dateStr);
@@ -5413,21 +5472,23 @@ async function addClosureEntry(){
   const stockCost = parseFloat(document.getElementById('newClosureStock').value)||0;
   const stockPrice = parseFloat(document.getElementById('newClosureStockPrice').value)||0;
   const credit = parseFloat(document.getElementById('newClosureCredit').value)||0;
+  const mobile = parseFloat(document.getElementById('newClosureMobile').value) || 0;
   let cash = parseFloat(document.getElementById('newClosureCash').value);
   if(isNaN(cash)){ showToast('Enter the cash you counted at hand. It is no longer auto-filled, so the audit can compare it with the shift counts.', 'error'); return; }
   if(!date){ showToast('Please enter a date', 'error'); return; }
   if(isBalancingMonthClosed(date)){ showToast('Month is closed — balancing records for ' + monthLabel(date.slice(0,7)) + ' are locked', 'error'); return; }
   const ledgerCredit = Math.round(ledgerTotalOwed(date));
-  const closure = {date, stockCost, stockPrice, stock: stockCost, credit, ledgerCredit, creditSource: credit === ledgerCredit ? 'ledger' : 'manual', cash, out: parseFloat(document.getElementById('newClosureOut').value)||0, src: document.getElementById('newClosureSrc').value, countedAt: new Date().toISOString()};
+  const closure = {date, stockCost, stockPrice, stock: stockCost, credit, ledgerCredit, creditSource: credit === ledgerCredit ? 'ledger' : 'manual', cash, mobile, out: parseFloat(document.getElementById('newClosureOut').value)||0, src: document.getElementById('newClosureSrc').value, countedAt: new Date().toISOString()};
   const existing = weeklyClosures.find(w => w.date === date);
   if(existing) Object.assign(existing, closure); else weeklyClosures.push(closure);
   weeklyClosures.sort((a,b)=>new Date(a.date)-new Date(b.date));
   await saveClosureToFirestore(closure);
-  addLog('Add Closure', `${date} — cost ${fmt(stockCost)}, price ${fmt(stockPrice)}, credit ${fmt(credit)}, cash ${fmt(cash)}`);
+  addLog('Add Closure', `${date} — cost ${fmt(stockCost)}, price ${fmt(stockPrice)}, credit ${fmt(credit)}, cash ${fmt(cash)}${mobile ? ', mobile money ' + fmt(mobile) : ''}`);
   document.getElementById('newClosureDate').value='';
   document.getElementById('newClosureStock').value='';
   document.getElementById('newClosureStockPrice').value='';
-  document.getElementById('newClosureCash').value='';
+  document.getElementById('newClosureCash').value=''; document.getElementById('newClosureMobile').value=''; document.getElementById('newClosureOut').value='';
+  balPreview();
   refreshBalancingCredit(true);
   renderAudit(); showToast('Daily balancing entry saved', 'success');
 }
@@ -6232,7 +6293,9 @@ function downloadExcel(){
       'Total Stock Cost': parseFloat(w.stockCost||w.stock) || 0,
       'Total Stock Price': parseFloat(w.stockPrice) || 0,
       'Total Credit': parseFloat(w.credit) || 0,
-      'Cash at Hand': parseFloat(w.cash) || 0
+      'Cash at Hand': parseFloat(w.cash) || 0,
+      'Mobile Money': parseFloat(w.mobile) || 0,
+      'Total in Hand': (parseFloat(w.cash) || 0) + (parseFloat(w.mobile) || 0)
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(balRows), 'Daily Balancing');
   }
@@ -6273,11 +6336,13 @@ function downloadPDF(){
       fmt(w.stockCost||w.stock||0),
       fmt(w.stockPrice||0),
       fmt(w.credit),
-      fmt(w.cash)
+      fmt(w.cash),
+      fmt(w.mobile || 0),
+      fmt((parseFloat(w.cash) || 0) + (parseFloat(w.mobile) || 0))
     ]);
     doc.autoTable({
       startY:doc.lastAutoTable ? doc.lastAutoTable.finalY + 8 : 32,
-      head:[['Date','Stock Cost','Stock Price','Credit','Cash at Hand']],
+      head:[['Date','Stock Cost','Stock Price','Credit','Cash','Mobile Money','Total in Hand']],
       body: balBody, theme:'grid',
       headStyles:{fillColor:[124,45,18],textColor:255,fontSize:8},
       bodyStyles:{fontSize:7.5},
